@@ -1,7 +1,22 @@
-{% extends "resourcekits/confirm_delete.html" %}
+{% extends "base.html" %}
+{% load crispy_forms_filters %}
 {% load i18n %}
 
-{% block title %}{% translate "Delete packing list" %}{% endblock %}
-{% block heading %}{% translate "Delete packing list" %}{% endblock %}
-{% block question %}{% blocktranslate trimmed %}Are you sure you want to delete the packing list {{ equipmentlist }}?{% endblocktranslate %}{% endblock %}
-{% block back %}{% url "resourcekits:equipmentlist_detail" equipmentlist.pk %}{% endblock %}
+{% block title %}
+    {% translate "Delete packing list" %}
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>{% translate "Delete packing list" %}</h1>
+    </div>
+
+    <form method="post">{% csrf_token %}
+        {{ form|as_crispy_errors }}
+        <p>{% blocktranslate trimmed %}
+            Are you sure you want to delete the packing list {{ equipmentlist }}?
+        {% endblocktranslate %}</p>
+        <a role="button" class="btn btn-secondary" href="{% url "resourcekits:equipmentlist_detail" equipmentlist.pk %}">{% translate "Back" %}</a>
+        <button type="submit" class="btn btn-danger">{% translate "Delete" %}</button>
+    </form>
+{% endblock %}

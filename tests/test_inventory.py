@@ -23,6 +23,8 @@ from ephios_resourcekits.forms import EquipmentForm
 from ephios_resourcekits.models import (
     Equipment,
     EquipmentContent,
+    EquipmentList,
+    EquipmentListItem,
     EquipmentLocation,
     MaintenancePlan,
 )
@@ -543,6 +545,65 @@ class StockSignalsTests(ResourcekitsTestCase):
         assign_perm("resourcekits.view_equipment_list", user)
         request.user = UserProfile.objects.get(pk=user.pk)
         self.assertIn(reverse("resourcekits:equipmentlist_list"), urls())
+
+        # Stock nav_link dicts never include non-stock keys such as "sort".
+        resourcekit_links = [
+            item
+            for __, items in nav_link.send(sender=None, request=request)
+            for item in items
+            if str(item["url"])
+            in {reverse("resourcekits:equipment_list"), reverse("resourcekits:equipmentlist_list")}
+        ]
+        self.assertEqual(len(resourcekit_links), 2)
+        for item in resourcekit_links:
+            self.assertEqual(set(item.keys()), {"label", "url", "active"})
+
+    def test_delete_confirm_templates_render_directly_from_stock_base(self):
+        admin = UserProfile.objects.create(
+            email="delete-admin@example.test",
+            display_name="Delete Admin",
+            is_superuser=True,
+            preferred_language="en",
+        )
+        self.client.force_login(admin)
+        location = EquipmentLocation.objects.create(name="Shelf Z")
+        empty_location = EquipmentLocation.objects.create(name="Empty Shelf")
+        piece = Equipment.objects.create(title="Stretcher", amount=1, location=location)
+        plan = EquipmentList.objects.create(name="Rescue kit", kind=EquipmentList.PACKING)
+        EquipmentListItem.objects.create(equipment_list=plan, equipment=piece)
+
+        equip_delete_url = reverse("resourcekits:equipment_delete", args=[piece.pk])
+        equip_page = self.client.get(equip_delete_url)
+        self.assertContains(equip_page, "Delete equipment")
+        self.assertContains(equip_page, str(piece))
+        self.assertContains(equip_page, f'href="{reverse("resourcekits:equipment_list")}"')
+        # Protected delete renders the error directly on the confirm page.
+        protected_resp = self.client.post(equip_delete_url)
+        self.assertEqual(protected_resp.status_code, 200)
+        self.assertContains(protected_resp, "cannot be deleted")
+
+        plan_page = self.client.get(reverse("resourcekits:equipmentlist_delete", args=[plan.pk]))
+        self.assertContains(plan_page, "Delete packing list")
+        self.assertContains(plan_page, plan.name)
+        self.assertContains(
+            plan_page, f'href="{reverse("resourcekits:equipmentlist_detail", args=[plan.pk])}"'
+        )
+
+        loc_page = self.client.get(
+            reverse("resourcekits:equipment_location_delete", args=[empty_location.pk])
+        )
+        self.assertContains(loc_page, "Delete location")
+        self.assertContains(loc_page, empty_location.name)
+        self.assertContains(loc_page, 'type="submit"')
+        self.assertContains(loc_page, f'href="{reverse("resourcekits:equipment_locations")}"')
+
+        list_page = self.client.get(reverse("resourcekits:equipmentlist_list"))
+        self.assertEqual(list_page.status_code, 200)
+        self.assertNotIn("back_url", list_page.context)
+        detail_page = self.client.get(reverse("resourcekits:equipmentlist_detail", args=[plan.pk]))
+        self.assertEqual(
+            str(detail_page.context["back_url"]), reverse("resourcekits:equipmentlist_list")
+        )
 
     def test_group_permission_fields_and_notifications_registered(self):
         field_names = {

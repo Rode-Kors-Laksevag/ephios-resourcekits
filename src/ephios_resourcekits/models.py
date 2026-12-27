@@ -13,7 +13,6 @@ from django.utils.translation import gettext_lazy as _
 from recurrence.fields import RecurrenceField
 
 from ephios.modellogging.log import ModelFieldsLogConfig, dont_log, register_model_for_logging
-from ephios_resourcekits._compat import foreign_key, indexes
 from ephios_resourcekits.repeats import RepeatsLogRecorder
 from ephios_resourcekits.signals import checked_out_amount
 
@@ -78,8 +77,12 @@ class Equipment(models.Model):
     IS_LOCATION = False
 
     title = models.CharField(max_length=100, verbose_name=_("Title"))
-    location = foreign_key(
-        "EquipmentLocation", models.PROTECT, verbose_name=_("Location"), blank=False
+    location = models.ForeignKey(
+        "EquipmentLocation",
+        on_delete=models.PROTECT,
+        null=True,
+        db_index=False,
+        verbose_name=_("Location"),
     )
     is_location = models.BooleanField(default=False, editable=False)
     name = models.CharField(max_length=50, verbose_name=_("Name"))
@@ -103,7 +106,7 @@ class Equipment(models.Model):
     class Meta:
         verbose_name = _("Equipment")
         verbose_name_plural = _("Equipment")
-        indexes = indexes("equipment", "location")
+        indexes = [models.Index(fields=["location"], name="equipment_location_idx")]
 
     def save(self, *args, **kwargs):
         self.is_location = self.IS_LOCATION
@@ -201,8 +204,22 @@ register_model_for_logging(
 class MaintenancePlan(models.Model):
     """A maintenance schedule for a piece of equipment or an external generic target model."""
 
-    equipment = foreign_key(Equipment, models.CASCADE, "maintenance_plans")
-    target_content_type = foreign_key(ContentType, models.CASCADE, related_name="+")
+    equipment = models.ForeignKey(
+        Equipment,
+        on_delete=models.CASCADE,
+        related_name="maintenance_plans",
+        null=True,
+        blank=True,
+        db_index=False,
+    )
+    target_content_type = models.ForeignKey(
+        ContentType,
+        on_delete=models.CASCADE,
+        related_name="+",
+        null=True,
+        blank=True,
+        db_index=False,
+    )
     target_object_id = models.PositiveIntegerField(null=True, blank=True)
     target = GenericForeignKey("target_content_type", "target_object_id")
     next_due = models.DateField(null=True, blank=True, verbose_name=_("Next maintenance"))
@@ -217,7 +234,7 @@ class MaintenancePlan(models.Model):
     class Meta:
         verbose_name = _("Maintenance")
         indexes = [
-            *indexes("maintenanceplan", "equipment"),
+            models.Index(fields=["equipment"], name="maintenanceplan_equipment_idx"),
             models.Index(
                 fields=["target_content_type", "target_object_id"],
                 name="maintenanceplan_target_idx",
@@ -288,7 +305,12 @@ class EquipmentLog(models.Model):
     equipment = models.ForeignKey(
         Equipment, on_delete=models.PROTECT, related_name="history", db_index=False
     )
-    actor = foreign_key(settings.AUTH_USER_MODEL, models.SET_NULL, blank=False)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        db_index=False,
+    )
     quantity_delta = models.IntegerField(default=0)
     quantity_after = models.IntegerField(null=True, blank=True)
     notes = models.TextField()
@@ -332,13 +354,31 @@ class EquipmentList(models.Model):
         max_length=12,
         choices=[(PACKING, "Packing list"), (ITEM, "Packing list item"), (CONTENT, "Content")],
     )
-    equipment_list = foreign_key("self", models.CASCADE, "items", blank=False)
-    equipment = foreign_key(Equipment, models.PROTECT, "list_items", blank=False)
+    equipment_list = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        related_name="items",
+        null=True,
+        db_index=False,
+    )
+    equipment = models.ForeignKey(
+        Equipment,
+        on_delete=models.PROTECT,
+        related_name="list_items",
+        null=True,
+        db_index=False,
+    )
     checked = models.BooleanField(default=False)
     # The contents picked for this item and the amounts typed, kept with the list.
     contents = models.JSONField(default=list, blank=True)
     required = models.BooleanField(default=True)
-    piece = foreign_key(Equipment, models.CASCADE, "contents", blank=False)
+    piece = models.ForeignKey(
+        Equipment,
+        on_delete=models.CASCADE,
+        related_name="contents",
+        null=True,
+        db_index=False,
+    )
     item = models.CharField(max_length=100, verbose_name=_("Item"))
     amount = models.PositiveIntegerField(
         default=1,

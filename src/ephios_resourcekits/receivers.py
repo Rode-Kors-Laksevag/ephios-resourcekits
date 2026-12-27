@@ -1,5 +1,5 @@
 from django.dispatch import receiver
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
 from ephios.core.signals import (
@@ -8,7 +8,6 @@ from ephios.core.signals import (
     register_notification_types,
 )
 from ephios.extra.permissions import PermissionField
-from ephios_resourcekits._compat import page_buttons
 from ephios_resourcekits.notifications import EquipmentNotification
 
 EQUIPMENT_URL_NAMES = frozenset({
@@ -117,27 +116,3 @@ def add_nav_links(sender, request, **kwargs):
             "active": in_app and match.url_name in PACKING_LIST_URL_NAMES,
         })
     return links
-
-
-if page_buttons is not None:
-
-    @receiver(page_buttons, dispatch_uid="ephios_resourcekits.receivers.offer_buttons")
-    def offer_buttons(sender, request, page, **kwargs):
-        if page != "depo":
-            return []
-        return [
-            {
-                "label": _("Equipment"),
-                "icon": "fa-boxes",
-                "url": reverse("resourcekits:equipment_list"),
-                "sort": 20,
-                "permission": "resourcekits.view_equipment",
-            },
-            {
-                "label": _("Packing list"),
-                "icon": "fa-clipboard-list",
-                "url": reverse("resourcekits:equipmentlist_list"),
-                "sort": 30,
-                "permission": "resourcekits.view_equipment_list",
-            },
-        ]

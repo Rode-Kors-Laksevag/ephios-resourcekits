@@ -2,9 +2,11 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import recurrence
+from django import forms
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase
 from django.utils.formats import date_format
+from recurrence.forms import RecurrenceWidget
 
 from ephios_resourcekits import repeats
 
@@ -131,3 +133,20 @@ class ScheduleTests(SimpleTestCase):
         self.assertTrue(field.has_changed(rules("RRULE:FREQ=WEEKLY"), "RRULE:FREQ=MONTHLY"))
         with self.assertRaises(ValidationError):
             field.clean("RRULE:INVALID")
+
+    def test_repeats_field_uses_stock_django_recurrence_widget_with_any_field_name(self):
+        class MaintenanceScheduleForm(forms.Form):
+            maintenance_repeats = repeats.RepeatsField()
+
+        form = MaintenanceScheduleForm(
+            initial={"maintenance_repeats": rules("RRULE:FREQ=MONTHLY")}
+        )
+        field = form.fields["maintenance_repeats"]
+        self.assertIsInstance(field.widget, RecurrenceWidget)
+        self.assertEqual(type(field.widget), RecurrenceWidget)
+        rendered = str(form["maintenance_repeats"])
+        self.assertIn('name="maintenance_repeats"', rendered)
+        self.assertNotIn('name="recurrence"', rendered)
+        self.assertIn("recurrence-widget", rendered)
+        self.assertIn("RRULE:FREQ=MONTHLY", rendered)
+        self.assertIn("recurrence-widget.js", str(form.media))

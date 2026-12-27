@@ -7,7 +7,6 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView, UpdateView
 
 from ephios.extra.mixins import CustomPermissionRequiredMixin
-from ephios_resourcekits._compat import next_page_url
 from ephios_resourcekits.forms import EquipmentListForm
 from ephios_resourcekits.models import EquipmentList, shelf_order, use_current_names
 from ephios_resourcekits.signals import packing_list_view
@@ -35,10 +34,6 @@ class EquipmentListListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return EquipmentList.objects.viewable_by(self.request.user)
-
-    def get_context_data(self, **kwargs):
-        kwargs["back_url"] = next_page_url(self.request, "packing_back")
-        return super().get_context_data(**kwargs)
 
 
 def packing_lists(request, *args, **kwargs):

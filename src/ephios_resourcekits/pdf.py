@@ -1,16 +1,23 @@
 # gettext, not gettext_lazy: a table row that splits over two pages loses its lazy strings.
+from xml.sax.saxutils import escape
+
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic.detail import SingleObjectMixin
 from reportlab.lib import colors
 from reportlab.lib.units import cm
+from reportlab.platypus import Paragraph as ReportLabParagraph
 from reportlab.platypus import Spacer, Table
 
 from ephios.core.pdf import BasePDFExporter
 from ephios.extra.mixins import CustomPermissionRequiredMixin
-from ephios_resourcekits._compat import safe_paragraph as Paragraph
 from ephios_resourcekits.models import EquipmentList
 from ephios_resourcekits.views.equipmentlist import packing_sections
+
+
+def Paragraph(text, *args, **kwargs):
+    """Return a ReportLab Paragraph with XML characters escaped safely."""
+    return ReportLabParagraph(escape(str(text)), *args, **kwargs)
 
 
 class PackingListExporter(BasePDFExporter):

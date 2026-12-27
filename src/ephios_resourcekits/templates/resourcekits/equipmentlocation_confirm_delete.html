@@ -1,13 +1,30 @@
-{% extends "resourcekits/confirm_delete.html" %}
+{% extends "base.html" %}
+{% load crispy_forms_filters %}
 {% load i18n %}
 
-{% block title %}{% translate "Delete location" %}{% endblock %}
-{% block heading %}{% translate "Delete location" %}{% endblock %}
-{% block question %}
-    {% if in_use %}
-        {% translate "Cannot delete a location that still has equipment in it." %}
-    {% else %}
-        {% blocktranslate trimmed %}Are you sure you want to delete the location "{{ equipmentlocation }}"?{% endblocktranslate %}
-    {% endif %}
+{% block title %}
+    {% translate "Delete location" %}
 {% endblock %}
-{% block back %}{% url "resourcekits:equipment_locations" %}{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>{% translate "Delete location" %}</h1>
+    </div>
+
+    <form method="post">{% csrf_token %}
+        {{ form|as_crispy_errors }}
+        <p>
+            {% if in_use %}
+                {% translate "Cannot delete a location that still has equipment in it." %}
+            {% else %}
+                {% blocktranslate trimmed %}
+                    Are you sure you want to delete the location "{{ equipmentlocation }}"?
+                {% endblocktranslate %}
+            {% endif %}
+        </p>
+        <a role="button" class="btn btn-secondary" href="{% url "resourcekits:equipment_locations" %}">{% translate "Back" %}</a>
+        {% if not in_use %}
+            <button type="submit" class="btn btn-danger">{% translate "Delete" %}</button>
+        {% endif %}
+    </form>
+{% endblock %}

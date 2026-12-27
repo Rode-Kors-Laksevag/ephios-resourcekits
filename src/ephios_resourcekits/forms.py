@@ -4,10 +4,9 @@ from django.forms import BaseModelFormSet, formset_factory, modelformset_factory
 from django.forms.formsets import DELETION_FIELD_NAME
 from django.forms.models import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
-from django_select2.forms import Select2Widget
+from django_select2.forms import Select2MultipleWidget, Select2Widget
 
 from ephios.extra.widgets import CustomDateInput, MarkdownTextarea
-from ephios_resourcekits._compat import choose_many
 from ephios_resourcekits.models import (
     Equipment,
     EquipmentContent,
@@ -179,8 +178,12 @@ class EquipmentListForm(forms.ModelForm):
             prefix = "" if required else "optional_"
             field = f"{prefix}equipment"
             rows = [item for item in items if item.required == required]
-            self.fields[field] = choose_many(
-                equipment, _("Equipment"), initial=[item.equipment_id for item in rows]
+            self.fields[field] = forms.ModelMultipleChoiceField(
+                queryset=equipment,
+                required=False,
+                label=_("Equipment"),
+                initial=[item.equipment_id for item in rows],
+                widget=Select2MultipleWidget,
             )
             order_choices(self.fields[field], ordered)
             initial = [

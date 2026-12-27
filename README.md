@@ -2,7 +2,7 @@
 
 Standalone [ephios](https://github.com/ephios-dev/ephios) plugin for managing **equipment inventory**, **storage locations**, **maintenance plans**, and **packing lists** (with PDF export).
 
-Works out of the box on pure stock `ephios >= 0.27` with zero edits to `ephios.settings`, `ephios.urls`, or `INSTALLED_APPS`.
+Works out of the box on pure stock `ephios >= 0.27` using only idiomatic stock ephios signals, templates, and widgets, with zero edits to `ephios.settings`, `ephios.urls`, or `INSTALLED_APPS`.
 
 ## Features
 
@@ -15,7 +15,7 @@ Works out of the box on pure stock `ephios >= 0.27` with zero edits to `ephios.s
   - Manage storage locations (`EquipmentLocation`) in bulk with FontAwesome icon names and deletion protection when equipment is still stored at a location.
 - **Maintenance Plans & Recurrence Schedules**
   - `MaintenancePlan` supports recurring maintenance schedules (`django-recurrence`) attached either to an `Equipment` item or to any external model via a `GenericForeignKey` (`target`), without requiring any other plugins to be installed.
-  - Shared `repeats` module for calendar-accurate recurrence evaluation, validation, human-readable descriptions, and model change logging.
+  - Shared `repeats` module (`RepeatsField` using stock `django-recurrence`'s `RecurrenceWidget`) for calendar-accurate recurrence evaluation, validation, human-readable descriptions, and model change logging.
 - **Packing Lists & PDF Export**
   - Organize equipment into **Required equipment** and **Consider bringing** sections with markdown descriptions (sanitized via ephios's `rich_text` filter) and per-list content amounts.
   - Copy existing packing lists, inspect model edit history, and export multi-page PDF packing lists via ReportLab (with XML-escaped user text).
