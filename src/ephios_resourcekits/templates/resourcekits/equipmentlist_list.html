@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Packing list" %}{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h1 class="mb-0">{% translate "Packing list" %}</h1>
+        </div>
+    </div>
+    {% if perms.resourcekits.add_equipment_list and not picking %}
+        <div class="py-1 mb-3">
+            <a class="btn btn-primary text-nowrap" href="{% url 'resourcekits:equipmentlist_create' %}"><span class="fa fa-plus"></span> {% translate "Add packing list" %}</a>
+        </div>
+    {% endif %}
+    {% if picking %}<form method="post">{% csrf_token %}{% endif %}
+    <ul class="list-group mb-3">
+        {% for packing_list in object_list %}
+            <li class="list-group-item d-flex align-items-center gap-3 py-3">
+                <div class="flex-grow-1">
+                    <a class="event-list-item-link" href="{% url 'resourcekits:equipmentlist_detail' packing_list.pk %}?next={{ request.get_full_path|urlencode }}">
+                        <h5 class="mb-0 text-break">{{ packing_list.name }}</h5>
+                    </a>
+                </div>
+                {% if picking %}
+                    <div class="flex-shrink-0">
+                        <input class="btn-check" type="checkbox" id="plan-{{ packing_list.pk }}" name="plans" value="{{ packing_list.pk }}"
+                               aria-label="{% blocktranslate with name=packing_list.name %}Pack {{ name }}{% endblocktranslate %}"
+                               {% if packing_list.pk in drive_plans %}checked{% endif %}>
+                        <label class="btn btn-outline-primary text-nowrap" for="plan-{{ packing_list.pk }}"><span class="fas fa-check me-1" aria-hidden="true"></span>{% translate "Pack" %}</label>
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-shrink-0 justify-content-end gap-1">
+                        {% if perms.resourcekits.change_equipment_list %}
+                            <a class="btn btn-secondary btn-sm text-nowrap" href="{% url 'resourcekits:equipmentlist_edit' packing_list.pk %}"><span class="fa fa-edit"></span> <span class="d-none d-md-inline">{% translate "Edit" %}</span></a>
+                        {% endif %}
+                        {% if perms.resourcekits.delete_equipment_list %}
+                            <a class="btn btn-secondary btn-sm text-nowrap" href="{% url 'resourcekits:equipmentlist_delete' packing_list.pk %}"><span class="fa fa-trash-alt"></span> <span class="d-none d-md-inline">{% translate "Delete" %}</span></a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item py-3 text-body-secondary">{% translate "No packing lists yet." %}</li>
+        {% endfor %}
+    </ul>
+    {% if back_url %}<a class="btn btn-secondary" href="{{ back_url }}">{% translate "Back" %}</a>{% endif %}
+    {% if picking %}
+        <button class="btn btn-primary float-end">{% translate "Next" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

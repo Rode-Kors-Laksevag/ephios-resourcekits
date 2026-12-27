@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load crispy_forms_filters %}
+{% load ephios_crispy %}
+{% load i18n %}
+
+{% block title %}
+    {% if equipment %}
+        {% translate "Edit equipment" %}
+    {% else %}
+        {% translate "Add equipment" %}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        {% if equipment %}
+            <h1>{% translate "Edit equipment" %}</h1>
+        {% else %}
+            <h1>{% translate "Add equipment" %}</h1>
+        {% endif %}
+    </div>
+    <div class="row">
+        <div class="col-md-9">
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                {{ form|as_crispy_errors }}
+                <div class="row">
+                    {% crispy_field form.title wrapper_class="col-12 col-lg-6" %}
+                    {% crispy_field form.location wrapper_class="col-12 col-lg-6" %}
+                </div>
+                <div class="row">
+                    {% crispy_field form.amount wrapper_class="col-12 col-lg-6" %}
+                    {% crispy_field form.min_amount wrapper_class="col-12 col-lg-6" %}
+                </div>
+                {% crispy_field form.fixed_amount %}
+                <hr class="border border-secondary border-dark opacity-75">
+                <h2>{% translate "Contents" %}</h2>
+                {% include "resourcekits/fragments/contents.html" %}
+                <hr class="border border-secondary border-dark opacity-75">
+                <div class="form-group">
+                    <a role="button" class="btn btn-secondary" href="{% url "resourcekits:equipment_list" %}">
+                        <span class="fas fa-arrow-left"></span> {% translate "Back to equipment" %}
+                    </a>
+                    <button type="submit" class="btn btn-primary float-end ms-1">
+                        <span class="fas fa-save"></span> {% translate "Save" %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

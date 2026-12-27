@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n signal_extras %}
+
+{% block title %}{{ equipment }}{% endblock %}
+
+{% block content %}
+    <div class="card mb-3">
+        <div class="card-body pb-0">
+            <h1 class="card-title fw-bold fs-1 text-break">
+                {% if perms.resourcekits.change_equipment %}
+                    <div class="dropstart float-end">
+                        <button class="btn" type="button" id="actionDropdownButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionDropdownButton">
+                            <li><a class="dropdown-item" href="{% url 'resourcekits:equipment_edit' equipment.pk %}"><span class="fas fa-edit"></span> {% translate "Edit equipment" %}</a></li>
+                        </ul>
+                    </div>
+                {% endif %}
+                {{ equipment.location }} {{ equipment.title }}
+            </h1>
+            <ul class="nav nav-tabs card-tabs">
+                {% collect_insert_html_signal "equipment_actions" equipment=equipment %}
+                <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == "equipment_detail" %} active{% endif %}" href="{% url 'resourcekits:equipment_detail' equipment.pk %}">{% translate "Contents" %}</a></li>
+            </ul>
+        </div>
+    </div>
+    {% block equipment_content %}
+        <div class="card mb-3">
+            <div class="card-header"><h2 class="h5 mb-0">{% translate "Contents" %}</h2></div>
+            {% include "resourcekits/fragments/content_list.html" with lines=equipment.contents.all %}
+        </div>
+    {% endblock %}
+    <a class="btn btn-secondary action-navigate-back mb-3 no-print" href="{% url "resourcekits:equipment_list" %}">{% translate "Back" %}</a>
+{% endblock %}

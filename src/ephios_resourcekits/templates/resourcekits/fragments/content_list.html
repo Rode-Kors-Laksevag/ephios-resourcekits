@@ -1,0 +1,16 @@
+{% load i18n %}
+<ul class="list-group list-group-flush flex-grow-1">
+    {% for content in lines %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between column-gap-3">
+            <span class="text-break">{{ content.item }}{% if content.amount is not None %} × {{ content.amount }}{% endif %}</span>
+            {% if content.expiry_date %}
+                <span class="ms-auto text-nowrap">
+                    {% translate "Expires" %}
+                    {{ content.expiry_date|date:"SHORT_DATE_FORMAT" }}
+                </span>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li class="list-group-item text-body-secondary">{% translate "No items." %}</li>
+    {% endfor %}
+</ul>

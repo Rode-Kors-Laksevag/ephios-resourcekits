@@ -1,0 +1,15 @@
+{% load ephios_crispy %}
+{% load i18n %}
+{% for hidden in content_form.hidden_fields %}{{ hidden }}{% endfor %}
+{{ content_form.non_field_errors }}
+<div class="row align-items-center">
+    <div class="col-md">{% crispy_field content_form.item label_class="col-md-4" field_class="col-md-8" wrapper_class="row" %}</div>
+    <div class="col-md">{% crispy_field content_form.amount label_class="col-md-4" field_class="col-md-8" wrapper_class="row" %}</div>
+    {% if content_form.expiry_date %}
+        <div class="col-md">{% crispy_field content_form.expiry_date label_class="col-md-4" field_class="col-md-8" wrapper_class="row" %}</div>
+    {% endif %}
+    <div class="col-md-1">
+        <button class="btn btn-link" type="button" data-formset-delete-button aria-label="{% translate 'Delete' %}"><span class="fas fa-trash-alt"></span></button>
+    </div>
+</div>
+<div class="d-none">{{ content_form.DELETE }}</div>

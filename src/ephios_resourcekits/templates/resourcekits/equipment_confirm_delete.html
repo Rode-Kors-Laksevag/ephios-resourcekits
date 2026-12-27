@@ -1,0 +1,7 @@
+{% extends "resourcekits/confirm_delete.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete equipment" %}{% endblock %}
+{% block heading %}{% translate "Delete equipment" %}{% endblock %}
+{% block question %}{% blocktranslate trimmed %}Are you sure you want to delete the equipment {{ equipment }}?{% endblocktranslate %}{% endblock %}
+{% block back %}{% url "resourcekits:equipment_list" %}{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load ephios_crispy %}
+{% load i18n %}
+
+{% block title %}
+    {% translate "Equipment" %}
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h1 class="mb-0">{% translate "Equipment" %}</h1>
+        </div>
+    </div>
+    <form method="get" id="filter-form" class="row g-1 align-items-center">
+        {% crispy_field filter_form.search wrapper_class="col" show_labels=False %}
+        <div class="col-auto d-flex gap-1 mb-3">
+            <button type="submit" class="btn btn-primary text-nowrap">
+                <span class="fa fa-funnel"></span> {% translate "Apply" %}
+            </button>
+            <a class="btn btn-secondary text-nowrap" href="?">{% translate "Reset" %}</a>
+        </div>
+    </form>
+    {% if perms.resourcekits.add_equipment or perms.resourcekits.add_equipment_location or perms.resourcekits.change_equipment_location or perms.resourcekits.delete_equipment_location %}
+        <div class="mb-3">
+            {% if perms.resourcekits.add_equipment %}
+                <a class="btn btn-primary text-nowrap" href="{% url "resourcekits:equipment_add" %}"><span
+                    class="fa fa-plus"></span> <span>{% translate "Add equipment" %}</span></a>
+            {% endif %}
+            {% if perms.resourcekits.add_equipment_location or perms.resourcekits.change_equipment_location or perms.resourcekits.delete_equipment_location %}
+                <a class="btn btn-secondary text-nowrap" href="{% url "resourcekits:equipment_locations" %}"><span
+                    class="fa fa-edit"></span> <span>{% translate "Edit locations" %}</span></a>
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>{% translate "Title" %}</th>
+                    <th>{% translate "Amount" %}</th>
+                    {% if can_act %}<th>{% translate "Action" %}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for equipment in equipment_list %}
+                    <tr>
+                        <td class="text-break"><a href="{% url "resourcekits:equipment_detail" equipment.pk %}">{{ equipment }}</a></td>
+                        <td>{{ equipment.amount }}</td>
+                        {% if can_act %}<td class="text-nowrap">
+                            {% if perms.resourcekits.change_equipment %}
+                                <a class="btn btn-secondary btn-sm text-nowrap" aria-label="{% translate 'Edit' %}" href="{% url "resourcekits:equipment_edit" equipment.pk %}"><span
+                                    class="fa fa-edit"></span> <span class="d-none d-md-inline">{% translate "Edit" %}</span></a>
+                            {% endif %}
+                            {% if perms.resourcekits.delete_equipment %}
+                                <a class="btn btn-secondary btn-sm text-nowrap ms-1" aria-label="{% translate 'Delete' %}" href="{% url "resourcekits:equipment_delete" equipment.pk %}"><span
+                                    class="fa fa-trash-alt"></span> <span class="d-none d-md-inline">{% translate "Delete" %}</span></a>
+                            {% endif %}
+                        </td>{% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

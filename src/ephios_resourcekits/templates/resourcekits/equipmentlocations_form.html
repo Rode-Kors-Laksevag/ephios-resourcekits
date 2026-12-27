@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load formset_tags %}
+
+{% block title %}
+    {% translate "Edit locations" %}
+{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>{% translate "Edit locations" %}</h1>
+    </div>
+
+    <form method="post" class="col-lg-8">
+        {% csrf_token %}
+
+        {{ form.non_form_errors }}
+
+        <div class="formset" data-formset data-formset-prefix="{{ form.prefix }}">
+            {{ form.management_form }}
+            <div class="card mb-3">
+                <div class="card-header fw-semibold">
+                    <div class="row g-2">
+                        <div class="col">{{ form.empty_form.name.label }}</div>
+                        <div class="col">{{ form.empty_form.icon.label }}</div>
+                        <div class="col-2"></div>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush" data-formset-body>
+                    {% for location_form in form %}
+                        {% include "resourcekits/fragments/location_row.html" %}
+                    {% endfor %}
+                </ul>
+                <div class="card-body py-2">
+                    <button class="btn btn-secondary btn-sm" type="button" data-formset-add><span class="fa fa-plus"></span> {% translate "Add location" %}</button>
+                </div>
+            </div>
+
+            <script type="form-template" data-formset-empty-form>
+                {% escapescript %}
+                    {% include "resourcekits/fragments/location_row.html" with location_form=form.empty_form %}
+                {% endescapescript %}
+            </script>
+
+            <a role="button" class="btn btn-secondary" href="{% url "resourcekits:equipment_list" %}">{% translate "Back" %}</a>
+            <input type="submit" class="btn btn-primary float-end" value="{% translate "Save" %}">
+        </div>
+    </form>
+{% endblock %}

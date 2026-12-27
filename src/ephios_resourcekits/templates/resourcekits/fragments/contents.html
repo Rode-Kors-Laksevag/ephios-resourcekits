@@ -1,0 +1,21 @@
+{% load formset_tags %}
+{% load i18n %}
+<div class="formset" data-formset data-formset-prefix="{{ contents.prefix }}">
+    {{ contents.management_form }}{{ contents.non_form_errors }}
+    <div class="card mb-2">
+        <div class="card-body">
+            {% if titled %}<h4 class="card-title">{% translate "Contents" %}</h4>{% endif %}
+            <ul class="list-group list-group-flush" data-formset-body>
+                {% for content_form in contents %}
+                    <li class="list-group-item" data-formset-form>{% include "resourcekits/fragments/content_row.html" %}</li>
+                {% endfor %}
+            </ul>
+            <button class="btn btn-secondary mt-2" type="button" data-formset-add>{% translate "Add item" %}</button>
+        </div>
+    </div>
+    <script type="form-template" data-formset-empty-form>
+        {% escapescript %}
+            <li class="list-group-item" data-formset-form>{% include "resourcekits/fragments/content_row.html" with content_form=contents.empty_form %}</li>
+        {% endescapescript %}
+    </script>
+</div>

@@ -1,0 +1,13 @@
+{% extends "resourcekits/confirm_delete.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete location" %}{% endblock %}
+{% block heading %}{% translate "Delete location" %}{% endblock %}
+{% block question %}
+    {% if in_use %}
+        {% translate "Cannot delete a location that still has equipment in it." %}
+    {% else %}
+        {% blocktranslate trimmed %}Are you sure you want to delete the location "{{ equipmentlocation }}"?{% endblocktranslate %}
+    {% endif %}
+{% endblock %}
+{% block back %}{% url "resourcekits:equipment_locations" %}{% endblock %}

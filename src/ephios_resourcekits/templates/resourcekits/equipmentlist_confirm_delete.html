@@ -1,0 +1,7 @@
+{% extends "resourcekits/confirm_delete.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete packing list" %}{% endblock %}
+{% block heading %}{% translate "Delete packing list" %}{% endblock %}
+{% block question %}{% blocktranslate trimmed %}Are you sure you want to delete the packing list {{ equipmentlist }}?{% endblocktranslate %}{% endblock %}
+{% block back %}{% url "resourcekits:equipmentlist_detail" equipmentlist.pk %}{% endblock %}

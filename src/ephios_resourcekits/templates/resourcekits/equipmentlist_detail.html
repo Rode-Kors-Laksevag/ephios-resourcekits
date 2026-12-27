@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n rich_text %}
+
+{% block title %}
+    {{ equipment_list.name }}
+{% endblock %}
+
+{% block content %}
+    <div class="card mb-3">
+        <div class="card-body pb-0">
+            <h1 class="card-title fw-bold fs-1 text-break{% if not equipment_list.description %} mb-3{% endif %}">
+                {% if perms.resourcekits.change_equipment_list %}
+                    <div class="dropstart float-end">
+                        <button class="btn" type="button" id="actionDropdownButton"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionDropdownButton">
+                            <li><a class="dropdown-item" href="{% url 'resourcekits:equipmentlist_edit' equipment_list.pk %}">
+                                <span class="fas fa-edit"></span>
+                                {% translate "Edit packing list" %}
+                            </a></li>
+                            {% if perms.resourcekits.add_equipment_list %}
+                                <li><a class="dropdown-item" href="{% url 'resourcekits:equipmentlist_create' %}?copy={{ equipment_list.pk }}">
+                                    <span class="fas fa-copy"></span>
+                                    {% translate "Copy packing list" %}
+                                </a></li>
+                            {% endif %}
+                            {% if perms.resourcekits.delete_equipment_list %}
+                                <li><a class="dropdown-item" href="{% url 'resourcekits:equipmentlist_delete' equipment_list.pk %}">
+                                    <span class="fas fa-trash-alt"></span>
+                                    {% translate "Delete packing list" %}
+                                </a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'resourcekits:equipmentlist_detail_pdf' equipment_list.pk %}">
+                                <span class="fas fa-file-pdf"></span>
+                                {% translate "Download PDF" %}
+                            </a></li>
+                            {% if perms.modellogging.view_logentry %}
+                                <li><a class="dropdown-item"
+                                       href="{% url 'core:log' %}?object_type=equipmentlist&object_id={{ equipment_list.pk }}">
+                                    <span class="fas fa-clipboard-list"></span>
+                                    {% translate "View edit history" %}
+                                </a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {{ equipment_list.name }}
+            </h1>
+            {% if equipment_list.description %}
+                <div class="card-text text-body-secondary text-break">
+                    {{ equipment_list.description|rich_text:"h1,h2" }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% for section in sections %}
+        <h2 class="h4 mt-4">{{ section.title }}</h2>
+        <div class="row row-cols-1 row-cols-lg-2 g-3 mb-3">
+            {% for item in section.items %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-header d-flex align-items-center">
+                            <div class="mannequin mannequin-neutral flex-shrink-0 d-flex align-items-center justify-content-center">
+                                <span class="fas fa-box fa-lg" aria-hidden="true"></span>
+                            </div>
+                            <span class="lh-1 ms-2 fw-bold fs-3 text-break">{{ item.equipment }}</span>
+                        </div>
+                        {% include "resourcekits/fragments/content_list.html" with lines=item.contents %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="mb-3 w-100"><h5 class="mt-5 text-center">{% translate "No equipment added." %}</h5></div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+    <a class="btn btn-secondary action-navigate-back mb-3 no-print" href="{{ back_url }}">{% translate "Back" %}</a>
+{% endblock %}

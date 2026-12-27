@@ -1,0 +1,20 @@
+{% load i18n ephios_crispy %}
+<li class="list-group-item pt-3 pb-0" data-formset-form>
+    {{ location_form.id }}
+    <div class="row g-2 align-items-start">
+        <div class="col">
+            {% crispy_field location_form.name show_labels=False %}
+        </div>
+        <div class="col">
+            {% crispy_field location_form.icon show_labels=False %}
+        </div>
+        <div class="col-auto">
+            {% if "DELETE" in location_form.fields %}
+                <button class="btn btn-link text-nowrap" type="button" data-formset-delete-button><span class="fas fa-trash-alt"></span> <span class="d-none d-md-inline">{% translate "Delete" %}</span></button>
+            {% elif location_form.instance.pk and location_form.deletable is not False %}
+                <a class="btn btn-link text-nowrap" href="{% url "resourcekits:equipment_location_delete" location_form.instance.pk %}"><span class="fas fa-trash-alt"></span> <span class="d-none d-md-inline">{% translate "Delete" %}</span></a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="d-none">{{ location_form.DELETE }}</div>
+</li>
